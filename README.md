@@ -24,14 +24,37 @@ OCP: 4.22.12 | RHOAI: 3.5.2 | GPU: 2× NVIDIA L4 (g6.2xlarge, AWS us-east-2)
 ## Prerequisites
 
 - **Red Hat OpenShift Container Platform Cluster (Multi-Cloud)** deployed on AWS
+- Two GPU worker nodes (`g6.2xlarge`, NVIDIA L4) must exist and be Ready **before** running `deploy.sh`
 
-## Quick Restore
+> If the GPU nodes are missing (e.g. fresh cluster, cluster rebuild), complete **Step 0** first.
+> See [docs/00-gpu-provisioning.md](docs/00-gpu-provisioning.md) for the full GPU provisioning runbook.
+
+## Full Restore Flow
+
+| Step | Action | Time |
+|------|--------|------|
+| **0** | Provision GPU nodes + install NVIDIA operators | 20-30 min |
+| **1-10** | Run `deploy.sh` (RHOAI configuration) | 35-40 min |
+
+### Step 0 — GPU Nodes (if missing)
 
 ```bash
-# 1. Login to cluster
+# See docs/00-gpu-provisioning.md for full details
+git clone https://github.com/alezzandro/ocp-gpu-provisioner-aws.git
+cd ocp-gpu-provisioner-aws && python3 -m venv .venv && source .venv/bin/activate && pip install -e .
+ocp-gpu-provisioner --instance-type g6.2xlarge --replicas 1
+# Then scale the MachineSet to 2 replicas for two GPU nodes
+# Then install NFD + NVIDIA GPU Operator + ClusterPolicy
+# Verify: oc get nodes -l node-role.kubernetes.io/worker-gpu
+```
+
+### Steps 1-10 — RHOAI Configuration
+
+```bash
+# Login to cluster
 oc login --token=<token> --server=https://api.<cluster>:6443
 
-# 2. Run interactive restore
+# Run interactive restore
 bash deploy.sh
 ```
 
