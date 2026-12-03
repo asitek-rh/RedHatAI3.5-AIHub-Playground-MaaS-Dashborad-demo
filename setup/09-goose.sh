@@ -10,7 +10,7 @@ GOOSE_CONFIG="${REPO_ROOT}/goose/config.yaml"
 GOOSE_DEST="${HOME}/.config/goose/config.yaml"
 SECRETS_ENV="${REPO_ROOT}/secrets/api-keys.env"
 
-echo "Phase 8: Goose Agent"
+echo "Phase 9: Goose Agent"
 
 # Auto-detect cluster domain
 CLUSTER_DOMAIN=$(oc get ingresses.config.openshift.io cluster \
@@ -22,7 +22,7 @@ if [[ -f "$SECRETS_ENV" ]]; then
   GOOSE_API_KEY="${GOOSE_KEY}"
   echo "1. Loaded GOOSE_KEY from secrets/api-keys.env"
 else
-  echo "ERROR: secrets/api-keys.env not found. Run Phase 5 first."
+  echo "ERROR: secrets/api-keys.env not found. Run Phase 6 first."
   exit 1
 fi
 
@@ -38,6 +38,6 @@ echo "   ✓ Goose config written to ${GOOSE_DEST}"
 echo "   Provider: custom_redhataigpt-oss-20b"
 echo "   Host: https://maas.${CLUSTER_DOMAIN}"
 
-echo "Phase 8 complete: Goose agent configured."
+echo "Phase 9 complete: Goose agent configured."
 echo ""
 echo "Test Goose with: goose session"

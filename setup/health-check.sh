@@ -29,9 +29,7 @@ echo "========================================================"
 
 echo ""
 echo "── GPU Nodes ────────────────────────────────────────────"
-check "GPU node 1 Ready" \
-  "oc get nodes -l node-role.kubernetes.io/worker-gpu --no-headers | grep -c Ready" "1"
-check "GPU node 2 Ready" \
+check "Both GPU nodes Ready (expect 2)" \
   "oc get nodes -l node-role.kubernetes.io/worker-gpu --no-headers | grep -c Ready" "2"
 check "nvidia.com/gpu resource on GPU nodes" \
   "oc get nodes -l node-role.kubernetes.io/worker-gpu -o jsonpath='{.items[0].status.capacity.nvidia\.com/gpu}'" "1"

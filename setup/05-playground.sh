@@ -10,7 +10,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 PLAYGROUND_DIR="${REPO_ROOT}/04-playground"
 
-echo "Phase 4: Playground Setup"
+echo "Phase 5: Playground Setup"
 
 # Auto-detect cluster domain
 CLUSTER_DOMAIN=$(oc get ingresses.config.openshift.io cluster \
@@ -27,8 +27,13 @@ echo "3. Applying llama-stack-config (with cluster domain substituted)..."
 sed "s|maas\.apps\.ocp\.pvtxr\.sandbox3461\.opentlc\.com|maas.${CLUSTER_DOMAIN}|g" \
   "${PLAYGROUND_DIR}/llama-stack-config.yaml" | oc apply -f -
 
-# Wait for playground deployment
-echo "4. Waiting for lsd-genai-playground deployment to be Available..."
+# Wait for OGXServer controller to create the deployment, then wait for Available
+echo "4. Waiting for OGXServer controller to create lsd-genai-playground deployment..."
+timeout 120 bash -c '
+  until oc get deployment lsd-genai-playground -n models-as-a-service 2>/dev/null; do
+    sleep 10
+  done' || { echo "ERROR: lsd-genai-playground deployment not created. Check OGX controller."; exit 1; }
+
 oc wait deployment lsd-genai-playground -n models-as-a-service \
   --for=condition=Available --timeout=180s
 
@@ -45,4 +50,4 @@ for VAR in HF_HUB_OFFLINE TRANSFORMERS_OFFLINE HF_DATASETS_OFFLINE; do
   fi
 done
 
-echo "Phase 4 complete: Playground deployed. API tokens set to 'fake' — will be replaced in Phase 5."
+echo "Phase 5 complete: Playground deployed. API tokens set to 'fake' — will be replaced in Phase 6."

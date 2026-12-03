@@ -17,11 +17,15 @@ echo "========================================================"
 echo " RHOAI Demo Cluster — URLs and Credentials"
 echo "========================================================"
 echo ""
-echo "Cluster:        https://console-openshift-console.${CLUSTER_DOMAIN}"
-echo "RHOAI Dashboard: https://rhods-dashboard-redhat-ods-applications.${CLUSTER_DOMAIN}"
-echo "GenAI Playground: https://rh-ai.${CLUSTER_DOMAIN} (or via RHOAI Dashboard)"
-echo "MaaS endpoint:  https://maas.${CLUSTER_DOMAIN}"
-echo "OLS:            https://lightspeed-app-openshift-lightspeed.${CLUSTER_DOMAIN}"
+PLAYGROUND_ROUTE=$(oc get route -n models-as-a-service \
+  -o jsonpath='{.items[?(@.metadata.labels.ogx\.io\/server=="lsd-genai-playground")].spec.host}' \
+  2>/dev/null || echo "not-yet-available")
+
+echo "Cluster:          https://console-openshift-console.${CLUSTER_DOMAIN}"
+echo "RHOAI Dashboard:  https://rhods-dashboard-redhat-ods-applications.${CLUSTER_DOMAIN}"
+echo "GenAI Playground: https://${PLAYGROUND_ROUTE}"
+echo "MaaS endpoint:    https://maas.${CLUSTER_DOMAIN}"
+echo "OLS:              https://lightspeed-app-openshift-lightspeed.${CLUSTER_DOMAIN}"
 echo ""
 echo "── API Keys ─────────────────────────────────────────────"
 if [[ -f "$SECRETS_ENV" ]]; then
